@@ -1,8 +1,8 @@
-# Lector Multiformato 3D (Anime, Manga, EPUB y Libros)
+# BookShelf — Lector 3D Multiformato (Anime, Manga, EPUB y Libros)
 
-Un lector de libros y volúmenes de anime/manga con una interfaz visual 3D inmersiva inspirada en archivos de diseño moderno (Three.js), combinando portadas 3D, estanterías, animaciones fluidas y soporte completo para formatos digitales estándar.
+**BookShelf** es un lector de libros y volúmenes de anime/manga con una interfaz visual 3D inmersiva inspirada en archivos de diseño moderno (Three.js), combinando portadas 3D, estanterías, animaciones fluidas y soporte completo para formatos digitales estándar.
 
-## 🚀 Características Principales
+## Características Principales
 
 1. **Interfaz Visual 3D Inmersiva**:
    - Estantería y onda 3D interactiva para explorar libros y volúmenes de anime/manga.
@@ -11,7 +11,18 @@ Un lector de libros y volúmenes de anime/manga con una interfaz visual 3D inmer
    - **Volúmenes de Anime y Manga** (Chainsaw Man, Jujutsu Kaisen, Solo Leveling, Attack on Titan, Berserk, etc.).
    - **EPUBs** con renderizado real mediante `epub.js`.
    - **CBZ / ZIP** (Cómics y mangas en imágenes) descomprimidos al instante en el navegador con `JSZip`.
-   - **Archivos locales**: Botón de subida (`📂 Subir EPUB / CBZ / Manga`) para cargar cualquier archivo de tu dispositivo.
+   - **Archivos locales**: Botón de subida (`Subir EPUB / CBZ / Manga`) para cargar cualquier archivo de tu dispositivo.
 3. **Lectura Inmersiva Completa**:
    - Modal de lectura dedicado para disfrutar del libro o volumen seleccionado.
    - Controles de navegación de páginas y desplazamiento fluido.
+   - **Progreso real de lectura por libro**: mientras lees (EPUB, CBZ/manga o TXT) se guarda el porcentaje y la posición. La barra de la vista de detalle se ilumina según lo leído (`0%` → `Sin empezar`, `Leyendo`, `Leído ✓`) y el lector muestra el porcentaje en su cabecera.
+   - Al volver a abrir un libro se retoma donde lo dejaste: los EPUB reabren en la misma página (CFI) y los lectores por desplazamiento en la misma posición.
+   - Botones de la barra de progreso: ▶ continuar/empezar a leer, ↺ reiniciar progreso y ✓ marcar como leído. El progreso se guarda en el navegador y se borra al eliminar el libro.
+4. **Categorías Personalizadas**:
+   - Todo libro pertenece siempre a la categoría predeterminada **Biblioteca** (protegida: no se puede renombrar ni eliminar). Los libros ya guardados se migran automáticamente a ella.
+   - Crea categorías libremente (sagas, géneros, colecciones, etc.) desde la vista de detalle de cada libro o desde el panel lateral del Estante.
+   - En la vista de detalle, el editor de categorías del libro aparece justo debajo del autor: pulsa una categoría para añadirla o quitarla, o crea una nueva con `＋ Nueva categoría`.
+   - En la vista de detalle, el botón `Opciones de libro` de la etiqueta del libro lleva directamente al editor de categorías.
+   - Filtra la biblioteca por categoría desde el Estante; las categorías propias se pueden renombrar (✎) o eliminar (✕) sin borrar los libros.
+   - Todo se guarda en el navegador junto con tu biblioteca, y el buscador también encuentra libros por el nombre de su categoría.
+   - La vista de detalle se desplaza con la rueda del ratón o gesto táctil para mostrar especificaciones, sinopsis y fragmento.
