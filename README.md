@@ -26,3 +26,40 @@
    - Filtra la biblioteca por categoría desde el Estante; las categorías propias se pueden renombrar (✎) o eliminar (✕) sin borrar los libros.
    - Todo se guarda en el navegador junto con tu biblioteca, y el buscador también encuentra libros por el nombre de su categoría.
    - La vista de detalle se desplaza con la rueda del ratón o gesto táctil para mostrar especificaciones, sinopsis y fragmento.
+
+## Aplicación Android
+
+El proyecto incluye un envoltorio Android escrito en Kotlin. El sitio web se empaqueta dentro de la aplicación y se carga desde `assets`, mientras que `localStorage` e IndexedDB mantienen la biblioteca, categorías y progreso entre versiones.
+
+- Identificador estable: `com.retr0zer07.bookshelf`
+- Versión inicial: `1.0.0`
+- `versionCode`: `1`
+- Requisitos Android: Android 8.0 o superior
+
+Las actualizaciones deben mantener el mismo `applicationId` y, obligatoriamente, la misma clave de firma. Cambiar la clave impide que Android instale una versión nueva sobre una existente sin desinstalarla.
+
+### Construcción local
+
+```powershell
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
+```
+
+El APK se genera en `app/build/outputs/apk/release/`.
+
+### Publicación con GitHub Actions
+
+El workflow `.github/workflows/android.yml` genera una APK:
+
+- En cada push a `main`.
+- Al ejecutar manualmente el workflow.
+- Al publicar una GitHub Release.
+
+Para versiones firmadas, configura estos GitHub Secrets:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Incrementa siempre `versionCode` y usa una única clave de firma permanente para todas las futuras actualizaciones.
