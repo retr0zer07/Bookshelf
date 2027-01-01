@@ -287,7 +287,11 @@ body.detail .dwrap{display:block}
  .tag .t2{min-height:44px;padding:10px 14px;border-radius:12px;font-size:11px}
  .tag .t3{display:none!important}
  .more{left:50%;right:auto;bottom:calc(env(safe-area-inset-bottom) + 78px);display:block!important;font-size:8px;opacity:.7!important}
- body.detail .meta,body.detail .title,body.detail .arrows,body.detail .tag,body.detail .more{display:none!important}
+ body.detail .meta,body.detail .title,body.detail .arrows,body.detail .more{display:none!important}
+ body.detail .tag{display:flex!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important;transform:translateX(-50%)!important;width:calc(100vw - 24px);height:auto;align-items:center;justify-content:center;gap:6px;padding:7px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(18,18,20,.94);box-shadow:0 16px 44px rgba(0,0,0,.45);backdrop-filter:blur(20px)}
+ body.detail .tag .t1{display:block!important;position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:6px 10px;border-radius:999px;background:rgba(18,18,20,.88);font-size:8px;letter-spacing:.08em;text-transform:none;white-space:nowrap}
+ body.detail .tag .t2{flex:1;min-height:44px;max-width:none;border:0;border-radius:11px;background:#f5f2ea!important;color:#111!important;font-size:11px}
+ body.detail .tag .t3{display:block!important;flex:none;min-height:44px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:#242426;color:#fff;font-size:10px}
  body.detail #topbar{display:none}
  body.detail #catPill{display:none!important}
  body.detail #dHero{height:58svh;min-height:430px}
@@ -830,7 +834,7 @@ function enter(){if(mode!=='browse'||!N)return;mode='detail';to=clamp(Math.round
   $('#dStats').innerHTML=[['Partes',b.parts],['Capítulos',b.ch],['Edición',b.ed]].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   $('#excerpt').innerHTML=b.ex.split(' ').map(w=>`<span>${w}</span>`).join(' ');
     renderProgressUI();
-  $('#t1').textContent='Arrastra para rotar 360°';$('#t2').textContent='Abrir cubierta';$('#t2').tabIndex=0;$('#t3').textContent='Opciones de libro';$('#t3').tabIndex=0;optUI=false;document.body.classList.remove('opt');document.body.classList.add('detail');setScrollY(0);fit($('#dBig'),b.t,document.documentElement.clientWidth-(small?32:44))}
+  $('#t1').textContent=small?'Desliza hacia arriba para ver detalles':'Arrastra para rotar 360°';$('#t2').textContent='Abrir cubierta';$('#t2').tabIndex=0;$('#t3').textContent='Opciones';$('#t3').tabIndex=0;optUI=false;document.body.classList.remove('opt');document.body.classList.add('detail');setScrollY(0);fit($('#dBig'),b.t,document.documentElement.clientWidth-(small?32:44))}
   function leave(){if(mode!=='detail')return;mode='browse';setScrollY(0);optUI=false;document.body.classList.remove('opt');document.body.classList.remove('detail');$('#t2').tabIndex=-1;$('#t3').tabIndex=-1;const u=books[active]&&books[active].userData;if(u)u.wantOpen=false;const vi=view.indexOf(active);if(vi>=0)show(vi);else{pos=to=0;show(N?0:-1)}}
 
 /* ---------- Progreso real de lectura: se guarda por libro mientras lees en el lector completo ---------- */
