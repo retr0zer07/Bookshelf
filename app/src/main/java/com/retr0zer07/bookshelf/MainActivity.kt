@@ -5,12 +5,14 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
@@ -24,6 +26,20 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun showBackToast() {
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, "Pulsa atrás otra vez para salir", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        @JavascriptInterface
+        fun closeApp() {
+            runOnUiThread { finish() }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView = findViewById(R.id.webView)
+        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -88,11 +105,10 @@ class MainActivity : AppCompatActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (webView.canGoBack()) {
-                        webView.goBack()
-                    } else {
-                        moveTaskToBack(true)
-                    }
+                    webView.evaluateJavascript(
+                        "(window.__folio && typeof window.__folio.handleAndroidBack === 'function') ? window.__folio.handleAndroidBack() : 'exit'",
+                        null
+                    )
                 }
             }
         )

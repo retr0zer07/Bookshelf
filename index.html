@@ -298,6 +298,7 @@ body.detail .dwrap{display:block}
  body.detail .meta,body.detail .title,body.detail .arrows,body.detail .more{display:none!important}
  body.detail .tag{display:flex!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 12px)!important;transform:translateX(-50%)!important;width:auto;height:auto;align-items:center;justify-content:center;gap:7px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
  body.detail .tag .t1{display:block!important;position:absolute;left:50%;bottom:calc(100% + 18px);transform:translateX(-50%);padding:3px 6px;border:0;border-radius:999px;background:rgba(12,12,13,.18);box-shadow:none;font-size:8px;font-weight:500;letter-spacing:.04em;text-transform:none;white-space:nowrap;backdrop-filter:blur(6px);opacity:.68}
+ body.detail .tag .t1:empty{display:none!important}
  body.detail .tag .t2{width:auto;min-height:42px;max-width:none;padding:0 14px;border:1px solid rgba(255,255,255,.1)!important;border-radius:999px;background:rgba(28,28,30,.72)!important;color:#f7f5ef!important;font-size:10px;box-shadow:0 5px 18px rgba(0,0,0,.18);backdrop-filter:blur(12px)}
  body.detail .tag .t3{display:grid!important;place-items:center;flex:none;width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%;background:rgba(28,28,30,.72)!important;color:#bbb;font-size:0;box-shadow:0 5px 18px rgba(0,0,0,.18);backdrop-filter:blur(12px)}
  body.detail .tag .t3:before{content:"↓";font:400 20px/1 "JetBrains Mono",monospace;animation:mobile-down-nudge 1.8s var(--ease) infinite}
@@ -685,6 +686,30 @@ $('#mobileCatList').addEventListener('keydown',e=>{
     if(row){e.preventDefault();row.click()}
   }
 });
+let lastExitBackAt=0;
+function handleAppBack(){
+  if($('#mobileCatBackdrop').classList.contains('open')){closeMobileCategories();return 'handled'}
+  if(sheetOpen()){closeSheets();return 'handled'}
+  if(modal.classList.contains('active')){closeReaderToCover();return 'handled'}
+  if(mode==='detail'){leave();return 'handled'}
+  if(document.activeElement===searchEl&&searchEl.value){setQuery('');searchEl.blur();return 'handled'}
+  if(catFilter){setCatFilter(null);return 'handled'}
+
+  const now=Date.now();
+  if(lastExitBackAt&&now-lastExitBackAt<2000){
+    lastExitBackAt=0;
+    if(window.AndroidBridge&&typeof window.AndroidBridge.closeApp==='function'){
+      window.AndroidBridge.closeApp();
+      return 'handled';
+    }
+    return 'exit';
+  }
+  lastExitBackAt=now;
+  if(window.AndroidBridge&&typeof window.AndroidBridge.showBackToast==='function'){
+    window.AndroidBridge.showBackToast();
+  }
+  return 'handled';
+}
 
 /* ---------- Catálogo de Libros (empieza vacío; los libros se cargan por subida) ---------- */
 const B=[];
@@ -857,7 +882,7 @@ const pad=n=>String(n).padStart(2,'0');
 let scr=null;function scramble(el,text){if(reduce){el.textContent=text;return}const A='ABCDEFGHIKLMNOPRSTUVWXYZabcdefghiklmnoprstuvy';let f=0;cancelAnimationFrame(scr);const run=()=>{f++;const n=Math.min(text.length,Math.floor(f*1.4));let s=text.slice(0,n);for(let i=n;i<text.length;i++)s+=text[i]===' '?' ':A[(Math.random()*A.length)|0];el.textContent=s;if(n<text.length)scr=requestAnimationFrame(run)};run()}
 const fit=(el,text,max)=>{el.style.fontSize='';el.textContent=text;const w=el.scrollWidth;if(w>max)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*max/w+'px'};
 function show(v){const i=realAt(v);if(i<0||!B[i]){active=-1;if(scr)cancelAnimationFrame(scr);$('#title').textContent='';$('#meta').innerHTML='';$('#desc').textContent='';$('#tag').style.opacity=0;return}active=i;const b=B[i];fit($('#title'),b.t,small?W-134:W*.56);scramble($('#title'),b.t);const bcats=Array.isArray(b.cats)&&b.cats.length?b.cats:[DEFAULT_CAT];$('#meta').innerHTML=`<b>${pad(v+1)} / ${N}</b><span>${b.a}</span><span>${b.kind}</span><span>${b.pg} págs</span><span class="mcat" title="Categorías del libro">${esc(bcats.join(' · '))}</span>`;$('#desc').textContent=b.d;
-  if(mode==='browse'){$('#t1').textContent=b.tag;$('#t2').textContent='Ver detalles'}}
+  if(mode==='browse'){$('#t1').textContent='';$('#t2').textContent='Ver detalles'}}
 function go(i){to=N?clamp(i,0,N-1):0}
 let wheelT=0;
 function snap(){to=N?Math.round(clamp(to,0,N-1)):0}
@@ -926,11 +951,7 @@ $('#mIndex').onclick=openMobileCategories;
 $('#mRandom').onclick=()=>$('#bShuffle').click();
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    if($('#mobileCatBackdrop').classList.contains('open')){closeMobileCategories();return}
-    if(sheetOpen()){closeSheets();return}
-    if(modal.classList.contains('active')){closeReaderToCover();return}
-    if(mode==='detail'){leave();return}
-    if(document.activeElement===searchEl){if(searchEl.value)setQuery('');else searchEl.blur()}
+    handleAppBack();
     return;
   }
   if(e.key==='/'&&mode==='browse'&&!sheetOpen()&&document.activeElement!==searchEl&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();searchEl.focus()}
@@ -972,7 +993,7 @@ function enter(){if(mode!=='browse'||!N)return;mode='detail';to=clamp(Math.round
   $('#dStats').innerHTML=[['Partes',b.parts],['Capítulos',b.ch],['Edición',b.ed]].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   $('#excerpt').innerHTML=b.ex.split(' ').map(w=>`<span>${w}</span>`).join(' ');
     renderProgressUI();
-  $('#t1').textContent=small?'Desliza hacia arriba para ver detalles':'Arrastra para rotar 360°';$('#t2').textContent='Abrir cubierta';$('#t2').tabIndex=0;$('#t3').textContent='Ver detalles';$('#t3').setAttribute('aria-label','Desplazarse a los detalles del libro');$('#t3').tabIndex=0;optUI=false;document.body.classList.remove('opt');document.body.classList.add('detail');setScrollY(0);fit($('#dBig'),b.t,document.documentElement.clientWidth-(small?32:44))}
+  $('#t1').textContent='';$('#t2').textContent='Abrir cubierta';$('#t2').tabIndex=0;$('#t3').textContent='Ver detalles';$('#t3').setAttribute('aria-label','Desplazarse a los detalles del libro');$('#t3').tabIndex=0;optUI=false;document.body.classList.remove('opt');document.body.classList.add('detail');setScrollY(0);fit($('#dBig'),b.t,document.documentElement.clientWidth-(small?32:44))}
   function leave(){if(mode!=='detail')return;mode='browse';setScrollY(0);optUI=false;document.body.classList.remove('opt');document.body.classList.remove('detail');$('#t2').tabIndex=-1;$('#t3').tabIndex=-1;const u=books[active]&&books[active].userData;if(u)u.wantOpen=false;const vi=view.indexOf(active);if(vi>=0)show(vi);else{pos=to=0;show(N?0:-1)}}
 
 /* ---------- Progreso real de lectura: se guarda por libro mientras lees en el lector completo ---------- */
@@ -1475,7 +1496,7 @@ size();addEventListener('resize',()=>{size();if(small&&B[active])fit($('#title')
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(async()=>{await Promise.all([document.fonts.load('600 60px "Inter Tight"'),document.fonts.load('500 20px "JetBrains Mono"')]).catch(()=>{});await restoreBooks();
   books=B.map(makeBook);refreshView();pos=to=0;show(N?0:-1);for(const g of books){const u=g.userData;wave(u.slot<0?40:u.slot-pos,g.position,g.quaternion);g.position.y-=6}
   if(books.length)setTimeout(ready,9000);else ready();requestAnimationFrame(frame)});
-window.__folio={get B(){return B},get books(){return books},get cats(){return CATS},get catFilter(){return catFilter},go,enter,leave,setLayout,get mode(){return mode},get pos(){return pos},createCategory,deleteCategory,renameCategory,setCatFilter,toggleBookCat,get progress(){return READ},getBookProgress,setBookProgress,clearBookProgress,openFullReader,closeReaderToCover,get readerBook(){return currentReaderBook}};
+window.__folio={get B(){return B},get books(){return books},get cats(){return CATS},get catFilter(){return catFilter},go,enter,leave,setLayout,get mode(){return mode},get pos(){return pos},createCategory,deleteCategory,renameCategory,setCatFilter,toggleBookCat,get progress(){return READ},getBookProgress,setBookProgress,clearBookProgress,openFullReader,closeReaderToCover,handleAndroidBack:handleAppBack,get readerBook(){return currentReaderBook}};
 </script>
 </body>
 </html>

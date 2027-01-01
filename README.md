@@ -32,7 +32,7 @@
 El proyecto incluye un envoltorio Android escrito en Kotlin. El sitio web se empaqueta dentro de la aplicación y se carga desde `assets`, mientras que `localStorage` e IndexedDB mantienen la biblioteca, categorías y progreso entre versiones.
 
 - Identificador estable: `com.retr0zer07.bookshelf`
-- Versión inicial: `1.0.0`
+- Versión actual: `1.0.1`
 - `versionCode`: `1`
 - Requisitos Android: Android 8.0 o superior
 
