@@ -31,8 +31,8 @@ android {
         applicationId = "com.retr0zer07.bookshelf"
         minSdk = 26
         targetSdk = 35
-        versionCode = providers.gradleProperty("appVersionCode").orElse("2").get().toInt()
-        versionName = providers.gradleProperty("appVersionName").orElse("1.0.1").get()
+        versionCode = providers.gradleProperty("appVersionCode").orElse("10002").get().toInt()
+        versionName = providers.gradleProperty("appVersionName").orElse("1.0.2").get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

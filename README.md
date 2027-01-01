@@ -27,13 +27,23 @@
    - Todo se guarda en el navegador junto con tu biblioteca, y el buscador también encuentra libros por el nombre de su categoría.
    - La vista de detalle se desplaza con la rueda del ratón o gesto táctil para mostrar especificaciones, sinopsis y fragmento.
 
+## Librerías incluidas
+
+Three.js, JSZip y epub.js están en `vendor/`, con sus licencias, para que la aplicación funcione sin conexión. Three.js se empaqueta como script clásico porque Android carga la página desde `file://`, donde no se pueden importar módulos ES locales:
+
+```powershell
+npx esbuild node_modules/three/build/three.module.js --bundle --minify --format=iife --global-name=THREE --legal-comments=inline --outfile=vendor/three-0.160.0.min.js
+```
+
+`index.html` y `vendor/` deben ser idénticos en la raíz y en `app/src/main/assets/`.
+
 ## Aplicación Android
 
 El proyecto incluye un envoltorio Android escrito en Kotlin. El sitio web se empaqueta dentro de la aplicación y se carga desde `assets`, mientras que `localStorage` e IndexedDB mantienen la biblioteca, categorías y progreso entre versiones.
 
 - Identificador estable: `com.retr0zer07.bookshelf`
-- Versión actual: `1.0.1`
-- `versionCode`: `1`
+- Versión actual: `1.0.2`
+- `versionCode`: `10002` (en cada release se calcula a partir de la etiqueta: `v1.0.2` → `10002`)
 - Requisitos Android: Android 8.0 o superior
 
 Las actualizaciones deben mantener el mismo `applicationId` y, obligatoriamente, la misma clave de firma. Cambiar la clave impide que Android instale una versión nueva sobre una existente sin desinstalarla.
@@ -42,7 +52,7 @@ Las actualizaciones deben mantener el mismo `applicationId` y, obligatoriamente,
 
 ```powershell
 $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
+.\gradlew.bat assembleRelease -PappVersionName=1.0.2 -PappVersionCode=10002
 ```
 
 El APK se genera en `app/build/outputs/apk/release/`.
@@ -55,7 +65,7 @@ El workflow `.github/workflows/android.yml` genera una APK:
 - Al ejecutar manualmente el workflow.
 - Al publicar una GitHub Release.
 
-Para versiones firmadas, configura estos GitHub Secrets:
+El workflow firma siempre con la clave permanente y falla si no está configurada. Necesita estos GitHub Secrets:
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
