@@ -27,7 +27,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        run: ./gradlew assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
