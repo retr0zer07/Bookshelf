@@ -2,22 +2,12 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      version_name:
-        description: "Public version name"
-        required: true
-        default: "1.0.0"
-      version_code:
-        description: "Integer version code"
-        required: true
-        default: "1"
-  release:
-    types: [published]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -39,54 +29,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare release signing key
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/bookshelf-release.jks"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/bookshelf-release.jks" >> "$GITHUB_ENV"
-          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
-
-      - name: Resolve version
-        id: version
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "name=${{ inputs.version_name }}" >> "$GITHUB_OUTPUT"
-            echo "code=${{ inputs.version_code }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "release" ]; then
-            version="${GITHUB_REF_NAME#v}"
-            IFS=. read -r major minor patch <<< "$version"
-            major="${major:-0}"; minor="${minor:-0}"; patch="${patch:-0}"
-            code=$((major * 10000 + minor * 100 + patch))
-            echo "name=$version" >> "$GITHUB_OUTPUT"
-            echo "code=$code" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-            echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Build release APK
-        run: ./gradlew assembleRelease -PappVersionName="${{ steps.version.outputs.name }}" -PappVersionCode="${{ steps.version.outputs.code }}"
+      - name: Build APK
+        run: ./gradlew assembleRelease -PappVersionName=1.0.0 -PappVersionCode=1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: bookshelf-${{ steps.version.outputs.name }}-apk
+          name: bookshelf-1.0.0-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          retention-days: 30
-
-      - name: Attach APK to GitHub Release
-        if: github.event_name == 'release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
-          gh release upload "${{ github.event.release.tag_name }}" "$APK" --clobber
